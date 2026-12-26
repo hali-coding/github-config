@@ -26,8 +26,8 @@ locals {
       visibility         = "public"
       description        = "Terraform for the settings of my GitHub repos"
       topics             = ["github", "terraform"]
-      required_checks    = ["Terraform plan"] # the job in .github/workflows/plan.yml
-      require_up_to_date = true               # so the plan is for the code that gets merged
+      required_checks    = ["Plan / Terraform plan"] # from .github/workflows/plan.yml
+      require_up_to_date = true                      # so the plan is for the code that gets merged
       admin_bypass       = true
       codeql             = false # nothing here that CodeQL can analyse
       seed_files         = false
