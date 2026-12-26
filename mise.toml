@@ -43,7 +43,11 @@ run = "scripts/saved-plan.sh fetch"
 
 [tasks.report-plan]
 description = "Show the saved plan on the pull request (workflow only)"
-run = "scripts/report-plan.sh"
+run = "scripts/report.sh plan"
+
+[tasks.report-apply]
+description = "Show the result of apply on the merged pull request (workflow only)"
+run = "scripts/report.sh apply"
 
 [tasks.update-secrets]
 description = "Replace the GitHub Actions secrets with the R2 keys from .env"

@@ -6,6 +6,7 @@ on:
 
 permissions:
   contents: read
+  pull-requests: write # for the comment with the result
 
 concurrency:
   # Never cancelled: an apply that is killed can leave the state locked.
@@ -17,7 +18,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
-      # For mise.toml, which runs gh auth token.
+      # For the comment, and for mise.toml, which runs gh auth token.
       GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -38,10 +39,16 @@ jobs:
           BEFORE: ${{ github.event.before }}
           AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
-      - run: mise run --yes apply
+      - run: mise run --yes apply 2>&1 | tee github-config.apply.log
         if: steps.plan.outputs.apply == 'true'
+        shell: bash # with pipefail, so that a failed apply fails the step
         env:
+          TF_CLI_ARGS_apply: -no-color # for the report
           # The workflow's own token only covers this repo.
           GH_TOKEN: ${{ secrets.GH_TOKEN }}
           AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+      - run: mise run report-apply
+        if: ${{ !cancelled() }}
+        env:
+          JOB_STATUS: ${{ job.status }}

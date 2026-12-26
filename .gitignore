@@ -2,6 +2,7 @@
 *.tfstate
 *.tfstate.*
 *.tfplan
+*.apply.log
 crash.log
 crash.*.log
 .env
