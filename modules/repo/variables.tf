@@ -32,6 +32,18 @@ variable "required_checks" {
   default     = []
 }
 
+variable "require_up_to_date" {
+  description = "Require a branch to contain the latest default branch before merging. Only has an effect with required_checks."
+  type        = bool
+  default     = false
+}
+
+variable "admin_bypass" {
+  description = "Let admins merge a pull request that breaks the rules, such as one with a failed check. They still cannot push directly."
+  type        = bool
+  default     = false
+}
+
 variable "codeql" {
   description = "Turn on CodeQL default setup. Ignored for private repos. Keep it false until a new repo contains code CodeQL can analyse."
   type        = bool

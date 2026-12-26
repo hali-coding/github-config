@@ -1,8 +1,8 @@
 # Every repo managed here. To add one, add an entry: see README.md.
 #
 # Required: visibility, description.
-# Optional: homepage, topics, required_checks, codeql, seed_files
-#           (described in modules/repo/variables.tf).
+# Optional: homepage, topics, required_checks, require_up_to_date, admin_bypass,
+#           codeql, seed_files (described in modules/repo/variables.tf).
 
 locals {
   repos = {
@@ -23,11 +23,14 @@ locals {
 
     # This repo.
     github-config = {
-      visibility  = "public"
-      description = "Terraform for the settings of my GitHub repos"
-      topics      = ["github", "terraform"]
-      codeql      = false # nothing here that CodeQL can analyse
-      seed_files  = false
+      visibility         = "public"
+      description        = "Terraform for the settings of my GitHub repos"
+      topics             = ["github", "terraform"]
+      required_checks    = ["Terraform plan"] # the job in .github/workflows/plan.yml
+      require_up_to_date = true               # so the plan is for the code that gets merged
+      admin_bypass       = true
+      codeql             = false # nothing here that CodeQL can analyse
+      seed_files         = false
     }
 
     megadriveinvaders = {

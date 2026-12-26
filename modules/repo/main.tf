@@ -3,6 +3,9 @@ locals {
 
   # The GitHub App that reports the results of Actions jobs.
   github_actions_app_id = 15368
+
+  # GitHub's fixed ID for the admin role.
+  admin_role_id = 5
 }
 
 resource "github_repository" "this" {
@@ -105,6 +108,16 @@ resource "github_repository_ruleset" "main" {
     }
   }
 
+  dynamic "bypass_actors" {
+    for_each = var.admin_bypass ? [1] : []
+
+    content {
+      actor_type  = "RepositoryRole"
+      actor_id    = local.admin_role_id
+      bypass_mode = "pull_request"
+    }
+  }
+
   rules {
     deletion         = true
     non_fast_forward = true
@@ -125,6 +138,8 @@ resource "github_repository_ruleset" "main" {
       for_each = length(var.required_checks) > 0 ? [1] : []
 
       content {
+        strict_required_status_checks_policy = var.require_up_to_date
+
         dynamic "required_check" {
           for_each = var.required_checks
 
