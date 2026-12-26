@@ -67,7 +67,7 @@ locals {
       description     = "Represents a repository for a small 3D world game built using Babylon.js"
       homepage        = "https://pooch.halicode.com"
       topics          = ["babylonjs", "babylonjs-game", "game", "typescript", "vite"]
-      required_checks = ["Build and unit tests", "Workflow lint"]
+      required_checks = ["Game / Build and test", "Workflows / Workflow lint"]
       seed_files      = false
     }
 
