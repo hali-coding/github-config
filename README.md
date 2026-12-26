@@ -14,7 +14,7 @@ The repos are listed in `repos.tf`. The settings are in `modules/repo`.
 
 1. Open a pull request. The `Terraform plan` check plans the change, posts the plan as a comment and saves it. Every push makes a new plan and updates the comment.
 2. Read the plan and merge. The check must pass and the branch must be up to date with `main`.
-3. The `Terraform apply` workflow applies exactly the saved plan.
+3. The `Terraform apply` workflow applies exactly the saved plan. It posts what changed, or that it failed, as a second comment.
 
 The plan is saved for the exact contents of the merged code, so nothing is applied if they differ. After one pull request is merged, wait for its `Terraform apply` to finish, then press "Update branch" on the others to give them a new plan. A plan made before the apply has finished fails as stale after merging.
 
@@ -55,12 +55,13 @@ If mise is not activated in your shell, put `mise exec --` in front of the `terr
 |---|---|
 | `mise run init` | Downloads the providers and connects to the state |
 | `mise run check` | Checks formatting and validates the configuration |
-| `mise run lint` | Lints the code with tflint. Also runs on pull requests and pushes to `main` |
+| `mise run lint` | Lints the code with tflint. Also runs on pull requests |
 | `mise run plan` | Runs `lint`, then shows what would change and saves it. Also runs on pull requests |
 | `mise run apply` | Asks first, then applies exactly the saved plan. Runs on merge, without asking. Locally it is only a fallback |
 | `mise run save-plan` | Stores the saved plan in R2. Used by the plan workflow |
 | `mise run fetch-plan` | Downloads the plan that was stored for the current commit |
 | `mise run report-plan` | Posts the plan on the pull request. Only works in the plan workflow |
+| `mise run report-apply` | Posts the result of apply on the merged pull request. Only works in the apply workflow |
 | `mise run update-secrets` | Replaces the GitHub Actions secrets with the R2 keys from `.env` |
 | `mise run update-github-token` | Helps you create a GitHub token and stores it as the `GH_TOKEN` secret |
 

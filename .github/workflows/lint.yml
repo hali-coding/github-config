@@ -1,9 +1,8 @@
 name: Lint
 
+# Plan runs lint too, but not on pull requests from Dependabot or forks.
 on:
   pull_request:
-  push:
-    branches: [main]
 
 permissions:
   contents: read
