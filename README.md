@@ -16,7 +16,7 @@ The repos are listed in `repos.tf`. The settings are in `modules/repo`.
 2. Read the plan and merge. The check must pass and the branch must be up to date with `main`.
 3. The `Terraform apply` workflow applies exactly the saved plan.
 
-The plan is saved for the exact contents of the merged code, so nothing is applied if they differ. After one pull request is merged, press "Update branch" on the others to give them a new plan.
+The plan is saved for the exact contents of the merged code, so nothing is applied if they differ. After one pull request is merged, wait for its `Terraform apply` to finish, then press "Update branch" on the others to give them a new plan. A plan made before the apply has finished fails as stale after merging.
 
 Plans are public, like this repo. The plan files also contain the state, so they are kept in the R2 bucket, under `github-config/plans/`, and not as Actions artifacts. They are never deleted automatically.
 

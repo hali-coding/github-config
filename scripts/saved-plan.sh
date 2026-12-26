@@ -41,8 +41,11 @@ result() {
 }
 
 save() {
-  # Otherwise the plan would be stored under code it was not made from.
-  if ! git diff --quiet HEAD; then
+  # Otherwise the plan would be stored under code it was not made from. Of the
+  # files git does not track, only the ones Terraform reads matter.
+  local untracked
+  untracked=$(git ls-files --others -- '*.tf' '*.tf.json' '*.tfvars' '*.tfvars.json' modules ':!.terraform')
+  if [[ -n $untracked ]] || ! git diff --quiet HEAD; then
     echo "commit your changes first: the plan is stored by commit contents" >&2
     exit 1
   fi

@@ -61,7 +61,7 @@ This repo is public, so the pull request shows the name and description of the n
    mise exec -- scripts/check-new-repo.sh NAME
    ```
 
-If `fetch-plan` finds no plan although the check passed, `main` has moved on. Run `gh pr update-branch PR`, wait for the new plan, `git pull`, and check again.
+If `fetch-plan` finds no plan although the check passed, `main` has moved on. Wait until no `Apply` run is in progress (`gh run list --workflow apply.yml`), because a plan made during one goes stale. Then run `gh pr update-branch PR`, wait for the new plan, `git pull`, and check again.
 
 ## 5. Merge
 
@@ -75,7 +75,7 @@ Never use `--admin`. It skips the plan check, and then there is no plan to apply
 
 ## 6. Wait for the repo
 
-1. Find the `Apply` run for the merge commit and wait for it:
+1. Find the `Apply` run for the merge commit and wait for it. It can take some seconds to appear, so list again if there is none:
 
    ```sh
    gh pr view PR --json mergeCommit --jq .mergeCommit.oid
