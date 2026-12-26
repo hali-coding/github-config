@@ -128,10 +128,6 @@ if [[ -z $PR_NUMBER ]]; then
   echo "No pull request to comment on."
   exit
 fi
-if [[ $kind == apply && $JOB_STATUS == success && -z $text ]]; then
-  echo "Nothing was applied, so there is nothing to comment."
-  exit
-fi
 
 body=$("render_$kind" 45000)
 comment=$(gh api --paginate "repos/$GITHUB_REPOSITORY/issues/$PR_NUMBER/comments" --jq "
