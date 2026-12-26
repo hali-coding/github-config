@@ -37,7 +37,6 @@ locals {
       visibility  = "public"
       description = "Reusable GitHub Actions workflows for my repos"
       topics      = ["ci", "github-actions", "mise", "reusable-workflows"]
-      codeql      = false # until it contains workflows
     }
 
     megadriveinvaders = {

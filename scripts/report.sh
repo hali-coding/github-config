@@ -4,7 +4,7 @@
 # kind, which later runs update.
 #
 #   scripts/report.sh plan     the saved plan, github-config.tfplan
-#   scripts/report.sh apply    the output of apply, github-config.apply.log
+#   scripts/report.sh apply    the output of apply, terraform.apply.log
 #
 # Needs a GH_TOKEN that can write to pull requests, and from the workflow:
 #   JOB_STATUS, and for a plan PR_NUMBER and HEAD_SHA
@@ -104,9 +104,9 @@ if [[ $kind == plan ]]; then
   fi
 else
   # There is no log if apply was skipped or an earlier step failed.
-  if [[ -f github-config.apply.log ]]; then
+  if [[ -f terraform.apply.log ]]; then
     # Without colours and mise's own lines.
-    text=$(sed -E -e 's/\x1b\[[0-9;]*m//g' -e '/^\[apply\] /d' github-config.apply.log)
+    text=$(sed -E -e 's/\x1b\[[0-9;]*m//g' -e '/^\[apply\] /d' terraform.apply.log)
     result=$(grep -m 1 '^Apply complete!' <<<"$text" || echo "Apply complete!")
     # From "ADDRESS: Creation complete after 1s [id=...]" to a table row.
     # shellcheck disable=SC2016 # the backticks are for Markdown

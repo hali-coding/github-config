@@ -53,7 +53,7 @@ The last command fails if the plan does anything besides creating this repo. If 
 This repo is public, so the pull request shows the name and description of the new repo, private or not. Show the user the final entry, say this, and get a clear yes before pushing.
 
 1. Commit `repos.tf`, push the branch and open a pull request in this repo.
-2. Wait for the plan: `gh pr checks PR --watch`. The checks can take a few seconds to appear. `Terraform plan` must pass.
+2. Wait for the plan: `gh pr checks PR --watch`. The checks can take a few seconds to appear. `Plan / Terraform plan` must pass.
 3. Check the plan that the workflow saved, which is the one that will be applied:
 
    ```sh
