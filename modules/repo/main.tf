@@ -1,0 +1,198 @@
+locals {
+  public = var.visibility == "public"
+
+  # The GitHub App that reports the results of Actions jobs.
+  github_actions_app_id = 15368
+}
+
+resource "github_repository" "this" {
+  name         = var.name
+  description  = var.description
+  homepage_url = var.homepage
+  visibility   = var.visibility
+  topics       = var.topics
+
+  has_issues   = true
+  has_projects = false
+  has_wiki     = false
+
+  # The ruleset and the seeded file need a default branch to exist.
+  auto_init = true
+
+  archive_on_destroy = true
+
+  # A personal account can only have these on public repos.
+  dynamic "security_and_analysis" {
+    for_each = local.public ? [1] : []
+
+    content {
+      secret_scanning {
+        status = "enabled"
+      }
+      secret_scanning_push_protection {
+        status = "enabled"
+      }
+    }
+  }
+
+  lifecycle {
+    prevent_destroy = true
+    ignore_changes  = [auto_init] # only has an effect at creation
+  }
+}
+
+resource "github_repository_vulnerability_alerts" "this" {
+  repository = github_repository.this.name
+  enabled    = true
+}
+
+resource "github_repository_dependabot_security_updates" "this" {
+  repository = github_repository.this.name
+  enabled    = true
+
+  # GitHub refuses security updates while alerts are off.
+  depends_on = [github_repository_vulnerability_alerts.this]
+}
+
+resource "github_workflow_repository_permissions" "this" {
+  repository                   = github_repository.this.name
+  default_workflow_permissions = "read"
+
+  # Also lets workflows create pull requests, which release-please needs. GitHub
+  # has one switch for both.
+  can_approve_pull_request_reviews = true
+}
+
+resource "github_repository_file" "dependabot" {
+  count = var.seed_files ? 1 : 0
+
+  repository     = github_repository.this.name
+  file           = ".github/dependabot.yml"
+  content        = file("${path.module}/artifacts/dependabot.yml")
+  commit_message = "ci: add Dependabot updates for GitHub Actions"
+
+  lifecycle {
+    ignore_changes = all # from here on the file is edited by pull request
+  }
+}
+
+resource "github_repository_file" "claude" {
+  count = var.seed_files ? 1 : 0
+
+  repository     = github_repository.this.name
+  file           = "CLAUDE.md"
+  content        = file("${path.module}/artifacts/new-repo-CLAUDE.md")
+  commit_message = "docs: add CLAUDE.md"
+
+  lifecycle {
+    ignore_changes = all
+  }
+
+  # Two commits to one branch at the same time can conflict.
+  depends_on = [github_repository_file.dependabot]
+}
+
+resource "github_repository_ruleset" "main" {
+  repository  = github_repository.this.name
+  name        = "main"
+  target      = "branch"
+  enforcement = "active"
+
+  conditions {
+    ref_name {
+      include = ["~DEFAULT_BRANCH"]
+      exclude = []
+    }
+  }
+
+  rules {
+    deletion         = true
+    non_fast_forward = true
+
+    # No approvals: with a single maintainer nobody else could give one.
+    pull_request {
+      required_approving_review_count = 0
+      allowed_merge_methods           = ["merge", "squash", "rebase"]
+    }
+
+    # Review each pull request once, when it is ready for review.
+    copilot_code_review {
+      review_on_push             = false
+      review_draft_pull_requests = false
+    }
+
+    dynamic "required_status_checks" {
+      for_each = length(var.required_checks) > 0 ? [1] : []
+
+      content {
+        dynamic "required_check" {
+          for_each = var.required_checks
+
+          content {
+            context        = required_check.value
+            integration_id = local.github_actions_app_id
+          }
+        }
+      }
+    }
+  }
+
+  # The files are committed straight to the default branch, which this blocks.
+  depends_on = [github_repository_file.dependabot, github_repository_file.claude]
+}
+
+# The GitHub provider has no resource for the two settings below. Neither API
+# supports DELETE, so destroying them patches the setting back to its default.
+
+resource "restful_resource" "copilot_review" {
+  path          = "/repos/${github_repository.this.full_name}/copilot/code-review/settings"
+  create_method = "PATCH"
+  update_method = "PATCH"
+  delete_method = "PATCH"
+
+  body = {
+    review_effort = "lite"
+  }
+  delete_body = {
+    review_effort = "inherit"
+  }
+
+  # The API takes a string but returns {configured, effective}. An unset effort
+  # reads as "", which differs from the body and so gets corrected.
+  read_response_template = "{\"review_effort\": \"$(body.review_effort.configured)\"}"
+}
+
+resource "restful_resource" "codeql" {
+  count = local.public && var.codeql ? 1 : 0
+
+  path          = "/repos/${github_repository.this.full_name}/code-scanning/default-setup"
+  create_method = "PATCH"
+  update_method = "PATCH"
+  delete_method = "PATCH"
+
+  body = {
+    state = "configured"
+  }
+  delete_body = {
+    state = "not-configured"
+  }
+
+  output_attrs = ["state"]
+
+  # Setup runs in the background. The status code says nothing about whether it
+  # has finished, so wait for the state itself.
+  poll_create = {
+    status_locator = "body.state"
+    status = {
+      success = "configured"
+      pending = ["not-configured"]
+    }
+  }
+  poll_update = {
+    status_locator = "body.state"
+    status = {
+      success = "configured"
+      pending = ["not-configured"]
+    }
+  }
+}
