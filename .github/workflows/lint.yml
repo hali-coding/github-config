@@ -10,4 +10,4 @@ permissions:
 jobs:
   lint:
     name: Lint
-    uses: hali-coding/github-workflows/.github/workflows/terraform-lint.yml@aa2f68d01506d148f47d11e9add60386191acd71 # add-terraform-workflows
+    uses: hali-coding/github-workflows/.github/workflows/terraform-lint.yml@c405c8498a8777bdaab78055abc9884fa845edfe # v1.3.0

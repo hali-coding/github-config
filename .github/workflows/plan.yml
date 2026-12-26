@@ -15,7 +15,7 @@ jobs:
   plan:
     name: Plan # "Plan / Terraform plan" is required by the ruleset, see repos.tf
     # Skips pull requests from Dependabot, which get no secrets.
-    uses: hali-coding/github-workflows/.github/workflows/terraform-plan.yml@aa2f68d01506d148f47d11e9add60386191acd71 # add-terraform-workflows
+    uses: hali-coding/github-workflows/.github/workflows/terraform-plan.yml@c405c8498a8777bdaab78055abc9884fa845edfe # v1.3.0
     secrets:
       AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
       AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
