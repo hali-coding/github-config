@@ -1,5 +1,6 @@
 [tools]
 terraform = "latest"
+tflint = "0.66.0"
 
 [env]
 # R2 keys for the state backend.
@@ -18,7 +19,12 @@ run = "terraform init -input=false -backend-config=backend.hcl"
 description = "Check formatting and validate the configuration"
 run = ["terraform fmt -check -diff -recursive", "terraform validate"]
 
+[tasks.lint]
+description = "Lint the Terraform code with tflint"
+run = "tflint --recursive"
+
 [tasks.plan]
+depends = ["lint"]
 description = "Show what would change and save it for apply"
 run = "terraform plan -input=false -out=github-config.tfplan"
 
@@ -26,3 +32,12 @@ run = "terraform plan -input=false -out=github-config.tfplan"
 description = "Apply the saved plan to GitHub (in a workflow: mise run --yes apply)"
 confirm = "Apply the saved plan to your live GitHub repos?"
 run = "terraform apply -input=false github-config.tfplan"
+
+[tasks.update-secrets]
+description = "Replace the GitHub Actions secrets with the R2 keys from .env"
+run = "scripts/update-cloudflare-secrets-from-env.sh"
+
+[tasks.update-github-token]
+description = "Create a GitHub token for Terraform and store it as the GH_TOKEN secret"
+run = "scripts/update-github-token.sh"
+raw = true # it asks for the token

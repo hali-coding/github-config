@@ -27,12 +27,21 @@ If mise is not activated in your shell, put `mise exec --` in front of the `terr
 |---|---|
 | `mise run init` | Downloads the providers and connects to the state |
 | `mise run check` | Checks formatting and validates the configuration |
-| `mise run plan` | Shows what would change and saves it |
+| `mise run lint` | Lints the code with tflint. Also runs on pull requests and pushes to `main` |
+| `mise run plan` | Runs `lint`, then shows what would change and saves it |
 | `mise run apply` | Asks first, then applies exactly the saved plan |
+| `mise run update-secrets` | Replaces the GitHub Actions secrets with the R2 keys from `.env` |
+| `mise run update-github-token` | Helps you create a GitHub token and stores it as the `GH_TOKEN` secret |
 
 `apply` fails if there is no saved plan, or if the state has changed since it was made. In a workflow, set `GH_TOKEN`, `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`, and use `mise run --yes apply` to skip the question.
 
 State is in the R2 bucket `state`, at `github-config/terraform.tfstate`, and is locked while Terraform runs. R2 keeps no old versions. If the state is lost, import the repos again with `scripts/import.sh`. First set `seed_files = false` on any repo Terraform created, or the next apply tries to commit its starter files a second time.
+
+## Update the GitHub secrets
+
+The R2 keys are also stored as Actions secrets on this repo, for workflows. After changing them in `.env`, run `mise run update-secrets` to replace the secrets.
+
+Terraform also needs a `GH_TOKEN` secret in workflows, because their built-in token only covers this repo. `mise run update-github-token` links to a filled-in form for a fine-grained token with write access to Administration and Contents, checks the token you paste, and stores it. If the secret already exists, it lets you rotate the token, delete it and create a new one, or keep it. The token expires after 365 days, so run it again before then.
 
 ## Add a new repo
 
