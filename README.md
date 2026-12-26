@@ -55,7 +55,7 @@ If mise is not activated in your shell, put `mise exec --` in front of the `terr
 |---|---|
 | `mise run init` | Downloads the providers and connects to the state |
 | `mise run check` | Checks formatting and validates the configuration |
-| `mise run lint` | Lints the code with tflint. Also runs on pull requests and pushes to `main` |
+| `mise run lint` | Lints the code with tflint. Also runs on pull requests |
 | `mise run plan` | Runs `lint`, then shows what would change and saves it. Also runs on pull requests |
 | `mise run apply` | Asks first, then applies exactly the saved plan. Runs on merge, without asking. Locally it is only a fallback |
 | `mise run save-plan` | Stores the saved plan in R2. Used by the plan workflow |
