@@ -12,7 +12,7 @@ The repos are listed in `repos.tf`. The settings are in `modules/repo`.
 
 ## How changes are applied
 
-1. Open a pull request. The `Terraform plan` check plans the change, posts the plan as a comment and saves it. Every push makes a new plan and updates the comment.
+1. Open a pull request. The `Plan / Terraform plan` check plans the change, posts the plan as a comment and saves it. Every push makes a new plan and updates the comment.
 2. Read the plan and merge. The check must pass and the branch must be up to date with `main`.
 3. The `Terraform apply` workflow applies exactly the saved plan. It posts the result as a second comment on the merged pull request, also when it failed or there was nothing to apply.
 
