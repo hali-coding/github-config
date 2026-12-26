@@ -1,0 +1,84 @@
+# Every repo managed here. To add one, add an entry: see README.md.
+#
+# Required: visibility, description.
+# Optional: homepage, topics, required_checks, codeql, seed_files
+#           (described in modules/repo/variables.tf).
+
+locals {
+  repos = {
+    beanweb = {
+      visibility  = "public"
+      description = "Represents a repository for the beanweb desktop environment - a simple BeOS-style web ui"
+      homepage    = "https://beanweb.halicode.com/"
+      topics      = ["beos", "desktop", "haiku", "vite", "webos"]
+      seed_files  = false
+    }
+
+    beetrootbb = {
+      visibility  = "private"
+      description = "A repository for the phpBB3 migration compatible board written in Typescript."
+      topics      = ["phpbb", "phpbb-extension", "phpbb3", "typescript", "vite"]
+      seed_files  = false
+    }
+
+    # This repo.
+    github-config = {
+      visibility  = "public"
+      description = "Terraform for the settings of my GitHub repos"
+      topics      = ["github", "terraform"]
+      codeql      = false # nothing here that CodeQL can analyse
+      seed_files  = false
+    }
+
+    megadriveinvaders = {
+      visibility  = "public"
+      description = "Represents a repository for a homebrew SNES (Famicom) space shooter game"
+      topics      = ["homebrew", "pvsneslib", "snes"]
+      seed_files  = false
+    }
+
+    notonmytoe = {
+      visibility  = "private"
+      description = "The not on my toe game"
+      homepage    = "https://notonmytoe.com/"
+      topics      = ["a11y", "docker", "nginx", "python", "typescript", "uvicorn"]
+      seed_files  = false
+    }
+
+    pbput = {
+      visibility  = "public"
+      description = "A file manager with phpBB3 integration - phpBB Put. Pronounced P B Put"
+      topics      = ["file-manager", "file-upload", "php", "phpb", "phpbb"]
+      seed_files  = false
+    }
+
+    poochadventures = {
+      visibility      = "public"
+      description     = "Represents a repository for a small 3D world game built using Babylon.js"
+      homepage        = "https://pooch.halicode.com"
+      topics          = ["babylonjs", "babylonjs-game", "game", "typescript", "vite"]
+      required_checks = ["Build and unit tests", "Workflow lint"]
+      seed_files      = false
+    }
+
+    ssltui = {
+      visibility  = "public"
+      description = "A local certificate authority TUI and Flask API service for local dev / homelab SSL management"
+      topics      = ["certificate", "certificate-authority", "k8s", "ssl", "tls", "tui"]
+      seed_files  = false
+    }
+
+    terraform-provider-proxmox = {
+      visibility  = "public"
+      description = "Terraform provider plugin for proxmox"
+      seed_files  = false
+    }
+
+    waterpump = {
+      visibility  = "public"
+      description = "Represents a manger for the Linux LXD container tool with it's own cluster support with purpose of running dev testing workloads and scheduled tasks"
+      topics      = ["container", "incus", "lxc", "python", "vite"]
+      seed_files  = false
+    }
+  }
+}

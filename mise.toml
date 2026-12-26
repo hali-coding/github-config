@@ -1,0 +1,28 @@
+[tools]
+terraform = "latest"
+
+[env]
+# R2 keys for the state backend.
+_.file = ".env"
+# Both providers use the gh login, so no token is stored in this repo.
+TF_VAR_github_token = "{{ exec(command='gh auth token') }}"
+
+# The same tasks are meant for this machine and for GitHub Actions. Extra
+# arguments go to terraform: mise run plan -lock=false
+
+[tasks.init]
+description = "Download providers and connect to the state"
+run = "terraform init -input=false -backend-config=backend.hcl"
+
+[tasks.check]
+description = "Check formatting and validate the configuration"
+run = ["terraform fmt -check -diff -recursive", "terraform validate"]
+
+[tasks.plan]
+description = "Show what would change and save it for apply"
+run = "terraform plan -input=false -out=github-config.tfplan"
+
+[tasks.apply]
+description = "Apply the saved plan to GitHub (in a workflow: mise run --yes apply)"
+confirm = "Apply the saved plan to your live GitHub repos?"
+run = "terraform apply -input=false github-config.tfplan"
