@@ -1,5 +1,5 @@
 [tools]
-terraform = "latest"
+terraform = "1.17.3" # a saved plan only applies with the version that made it
 tflint = "0.66.0"
 
 [env]
@@ -26,12 +26,24 @@ run = "tflint --recursive"
 [tasks.plan]
 depends = ["lint"]
 description = "Show what would change and save it for apply"
-run = "terraform plan -input=false -out=github-config.tfplan"
+run = "terraform plan -input=false -lock-timeout=5m -out=github-config.tfplan"
 
 [tasks.apply]
 description = "Apply the saved plan to GitHub (in a workflow: mise run --yes apply)"
 confirm = "Apply the saved plan to your live GitHub repos?"
-run = "terraform apply -input=false github-config.tfplan"
+run = "terraform apply -input=false -lock-timeout=5m github-config.tfplan"
+
+[tasks.save-plan]
+description = "Store the saved plan in R2, for the workflow that applies it"
+run = "scripts/saved-plan.sh save"
+
+[tasks.fetch-plan]
+description = "Get the plan a pull request stored for this exact code"
+run = "scripts/saved-plan.sh fetch"
+
+[tasks.report-plan]
+description = "Show the saved plan on the pull request (workflow only)"
+run = "scripts/report-plan.sh"
 
 [tasks.update-secrets]
 description = "Replace the GitHub Actions secrets with the R2 keys from .env"
