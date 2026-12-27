@@ -21,6 +21,14 @@ locals {
       seed_files  = false
     }
 
+    ghod = {
+      visibility  = "public"
+      description = "ghod (GitHub Open Dash): a dashboard for open pull requests, security findings, open issues and failed workflows"
+      homepage    = "https://ghod.halicode.com"
+      topics      = ["code-scanning", "dashboard", "devops", "github", "github-api"]
+      codeql      = false
+    }
+
     # This repo.
     github-config = {
       visibility         = "public"
