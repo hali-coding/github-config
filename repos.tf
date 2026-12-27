@@ -17,7 +17,7 @@ locals {
     beetrootbb = {
       visibility  = "private"
       description = "A repository for the phpBB3 migration compatible board written in Typescript."
-      topics      = ["phpbb", "phpbb-extension", "phpbb3", "typescript", "vite"]
+      topics      = ["noghod", "phpbb", "phpbb-extension", "phpbb3", "typescript", "vite"]
       seed_files  = false
     }
 
