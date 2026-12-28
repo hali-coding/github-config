@@ -26,7 +26,6 @@ locals {
       description     = "ghod (GitHub Open Dash): a dashboard for open pull requests, security findings, open issues and failed workflows"
       homepage        = "https://ghod.halicode.com"
       topics          = ["code-scanning", "dashboard", "devops", "github", "github-api"]
-      codeql          = false
       required_checks = ["App / Build and test", "Workflows / Workflow lint"] # from pr-checks.yml
     }
 
