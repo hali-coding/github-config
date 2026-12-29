@@ -65,7 +65,7 @@ locals {
     pbput = {
       visibility  = "public"
       description = "A file manager with phpBB3 integration - phpBB Put. Pronounced P B Put"
-      topics      = ["file-manager", "file-upload", "php", "phpb", "phpbb"]
+      topics      = ["file-manager", "file-upload", "php", "phpb", "phpbb", "noghod"]
       seed_files  = false
     }
 
@@ -89,6 +89,7 @@ locals {
       visibility  = "public"
       description = "Terraform provider plugin for proxmox"
       seed_files  = false
+      topics      = ["noghod"]
     }
 
     waterpump = {

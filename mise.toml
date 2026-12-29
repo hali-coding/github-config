@@ -56,4 +56,4 @@ run = "scripts/update-cloudflare-secrets-from-env.sh"
 [tasks.update-github-token]
 description = "Create a GitHub token for Terraform and store it as the GH_TOKEN secret"
 run = "scripts/update-github-token.sh"
-raw = true # it asks for the token
+raw = true                                                                              # it asks for the token
