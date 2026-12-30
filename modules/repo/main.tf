@@ -6,14 +6,6 @@ locals {
 
   # GitHub's fixed ID for the admin role.
   admin_role_id = 5
-
-  # The severity levels of GitHub's security advisories, for normal issues.
-  security_labels = {
-    "security:low"      = { color = "0E8A16", description = "Low severity security issue" }
-    "security:medium"   = { color = "FBCA04", description = "Medium severity security issue" }
-    "security:high"     = { color = "D93F0B", description = "High severity security issue" }
-    "security:critical" = { color = "B60205", description = "Critical severity security issue" }
-  }
 }
 
 resource "github_repository" "this" {
@@ -74,14 +66,18 @@ resource "github_workflow_repository_permissions" "this" {
   can_approve_pull_request_reviews = true
 }
 
-# Labels that are not listed here are left alone.
-resource "github_issue_label" "security" {
-  for_each = local.security_labels
+resource "github_issue_label" "this" {
+  for_each = var.labels
 
   repository  = github_repository.this.name
   name        = each.key
   color       = each.value.color
   description = each.value.description
+}
+
+moved {
+  from = github_issue_label.security
+  to   = github_issue_label.this
 }
 
 resource "github_repository_file" "dependabot" {
