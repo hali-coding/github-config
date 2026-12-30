@@ -50,6 +50,12 @@ variable "codeql" {
   default     = true
 }
 
+variable "security_policy" {
+  description = "Commit SECURITY.md when the repo is created. Only for the .github repo, whose copy GitHub shows for every repo without its own. Do not change it afterwards, for the same reason as seed_files."
+  type        = bool
+  default     = false
+}
+
 variable "seed_files" {
   description = "Commit a starter .github/dependabot.yml and CLAUDE.md when the repo is created. Do not change it afterwards: both ways need a commit to the default branch, which the ruleset rejects."
   type        = bool

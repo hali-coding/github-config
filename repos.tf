@@ -2,10 +2,19 @@
 #
 # Required: visibility, description.
 # Optional: homepage, topics, required_checks, require_up_to_date, admin_bypass,
-#           codeql, seed_files (described in modules/repo/variables.tf).
+#           codeql, security_policy, seed_files (described in modules/repo/variables.tf).
 
 locals {
   repos = {
+    # GitHub shows the SECURITY.md in here for every repo without its own.
+    ".github" = {
+      visibility      = "public"
+      description     = "Default community health files for my repos, such as the security policy"
+      codeql          = false # nothing here that CodeQL can analyse
+      security_policy = true
+      seed_files      = false
+    }
+
     beanweb = {
       visibility  = "public"
       description = "Represents a repository for the beanweb desktop environment - a simple BeOS-style web ui"

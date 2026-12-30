@@ -80,7 +80,7 @@ render_apply() {
     echo
     echo "| Change | Resource | Time |"
     echo "|---|---|---|"
-    # A new repo has eight, so this only cuts off very large applies.
+    # A new repo has about a dozen, so this only cuts off very large applies.
     head -n 100 <<<"$changes"
     if (($(wc -l <<<"$changes") > 100)); then
       echo
