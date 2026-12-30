@@ -6,9 +6,12 @@ Terraform for the `hali-coding` GitHub repos, so they all have the same settings
 - Copilot reviews each pull request once, at Lite effort.
 - Dependabot alerts and security updates are on. New repos also get weekly updates for the actions in their workflows.
 - Workflows get a read-only token by default. They can create pull requests, which release-please needs.
-- Public repos have CodeQL, secret scanning and push protection. GitHub does not offer these for private repos on a personal account.
+- Every repo has the labels `security:low`, `security:medium`, `security:high` and `security:critical`, after the severity levels of GitHub's security advisories. Other labels are left alone.
+- Public repos have private vulnerability reporting, CodeQL, secret scanning and push protection. GitHub does not offer these for private repos on a personal account.
 
 The repos are listed in `repos.tf`. The settings are in `modules/repo`.
+
+The security policy is `SECURITY.md` in the `.github` repo. GitHub shows it for every repo that has no `SECURITY.md` of its own. To change it, open a pull request in `.github`. The copy in `modules/repo/artifacts` is only used to create that repo.
 
 ## How changes are applied
 
@@ -67,13 +70,13 @@ If mise is not activated in your shell, put `mise exec --` in front of the `terr
 
 `apply` fails if there is no saved plan, or if the state has changed since it was made. The workflows set `GH_TOKEN`, `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` from this repo's secrets, and use `mise run --yes apply` to skip the question.
 
-State is in the R2 bucket `state`, at `github-config/terraform.tfstate`, and is locked while Terraform runs. R2 keeps no old versions. If the state is lost, import the repos again with `scripts/import.sh`. First set `seed_files = false` on any repo Terraform created, or the next apply tries to commit its starter files a second time.
+State is in the R2 bucket `state`, at `github-config/terraform.tfstate`, and is locked while Terraform runs. R2 keeps no old versions. If the state is lost, import the repos again with `scripts/import.sh`. First set `seed_files = false` on any repo Terraform created, and remove `security_policy` from `.github`, or the next apply tries to commit those files a second time.
 
 ## Update the GitHub secrets
 
 The R2 keys are also stored as Actions secrets on this repo, for the plan and apply workflows. After changing them in `.env`, run `mise run update-secrets` to replace the secrets.
 
-Terraform also needs a `GH_TOKEN` secret in workflows, because their built-in token only covers this repo. `mise run update-github-token` links to a filled-in form for a fine-grained token with write access to Administration and Contents, checks the token you paste, and stores it. If the secret already exists, it lets you rotate the token, delete it and create a new one, or keep it. The token expires after 365 days, so run it again before then.
+Terraform also needs a `GH_TOKEN` secret in workflows, because their built-in token only covers this repo. `mise run update-github-token` links to a filled-in form for a fine-grained token with write access to Administration, Contents and Issues, checks the token you paste, and stores it. If the secret already exists, it lets you rotate the token, delete it and create a new one, or keep it. The token expires after 365 days, so run it again before then.
 
 ## Add a new repo
 

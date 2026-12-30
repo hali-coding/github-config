@@ -6,6 +6,14 @@ locals {
 
   # GitHub's fixed ID for the admin role.
   admin_role_id = 5
+
+  # The severity levels of GitHub's security advisories, for normal issues.
+  security_labels = {
+    "security:low"      = { color = "0E8A16", description = "Low severity security issue" }
+    "security:medium"   = { color = "FBCA04", description = "Medium severity security issue" }
+    "security:high"     = { color = "D93F0B", description = "High severity security issue" }
+    "security:critical" = { color = "B60205", description = "Critical severity security issue" }
+  }
 }
 
 resource "github_repository" "this" {
@@ -66,6 +74,16 @@ resource "github_workflow_repository_permissions" "this" {
   can_approve_pull_request_reviews = true
 }
 
+# Labels that are not listed here are left alone.
+resource "github_issue_label" "security" {
+  for_each = local.security_labels
+
+  repository  = github_repository.this.name
+  name        = each.key
+  color       = each.value.color
+  description = each.value.description
+}
+
 resource "github_repository_file" "dependabot" {
   count = var.seed_files ? 1 : 0
 
@@ -93,6 +111,21 @@ resource "github_repository_file" "claude" {
 
   # Two commits to one branch at the same time can conflict.
   depends_on = [github_repository_file.dependabot]
+}
+
+resource "github_repository_file" "security_policy" {
+  count = var.security_policy ? 1 : 0
+
+  repository     = github_repository.this.name
+  file           = "SECURITY.md"
+  content        = file("${path.module}/artifacts/SECURITY.md")
+  commit_message = "docs: add security policy"
+
+  lifecycle {
+    ignore_changes = all # from here on the file is edited by pull request
+  }
+
+  depends_on = [github_repository_file.dependabot, github_repository_file.claude]
 }
 
 resource "github_repository_ruleset" "main" {
@@ -153,11 +186,32 @@ resource "github_repository_ruleset" "main" {
   }
 
   # The files are committed straight to the default branch, which this blocks.
-  depends_on = [github_repository_file.dependabot, github_repository_file.claude]
+  depends_on = [
+    github_repository_file.dependabot,
+    github_repository_file.claude,
+    github_repository_file.security_policy,
+  ]
 }
 
-# The GitHub provider has no resource for the two settings below. Neither API
-# supports DELETE, so destroying them patches the setting back to its default.
+# The GitHub provider has no resource for the settings below.
+
+# Lets anyone report a vulnerability without making it public. GitHub only has
+# this for public repos. PUT turns it on and DELETE turns it off.
+resource "restful_resource" "private_vulnerability_reporting" {
+  count = local.public ? 1 : 0
+
+  path          = "/repos/${github_repository.this.full_name}/private-vulnerability-reporting"
+  create_method = "PUT"
+
+  # PUT takes no body. This is what GET returns, so that Terraform notices when
+  # the setting is turned off on GitHub.
+  body = {
+    enabled = true
+  }
+}
+
+# These two APIs do not support DELETE, so destroying them patches the setting
+# back to its default.
 
 resource "restful_resource" "copilot_review" {
   path          = "/repos/${github_repository.this.full_name}/copilot/code-review/settings"
