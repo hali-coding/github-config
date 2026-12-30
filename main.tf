@@ -7,6 +7,7 @@ module "repo" {
   description        = each.value.description
   homepage           = try(each.value.homepage, "")
   topics             = try(each.value.topics, [])
+  labels             = local.managed_labels[each.key]
   required_checks    = try(each.value.required_checks, [])
   require_up_to_date = try(each.value.require_up_to_date, false)
   admin_bypass       = try(each.value.admin_bypass, false)
