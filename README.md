@@ -6,7 +6,7 @@ Terraform for the `hali-coding` GitHub repos, so they all have the same settings
 - Copilot reviews each pull request once, at Lite effort.
 - Dependabot alerts and security updates are on. New repos also get weekly updates for the actions in their workflows.
 - Workflows get a read-only token by default. They can create pull requests, which release-please needs.
-- Every repo has the labels `security:low`, `security:medium`, `security:high` and `security:critical`, after the severity levels of GitHub's security advisories. Other labels are left alone.
+- Every repo has the labels in `labels.tf`. Labels that are not listed there, such as the ones from Dependabot and release-please, are left alone.
 - Public repos have private vulnerability reporting, CodeQL, secret scanning and push protection. GitHub does not offer these for private repos on a personal account.
 
 The repos are listed in `repos.tf`. The settings are in `modules/repo`.
@@ -101,7 +101,7 @@ It asks for the details, adds the repo to `repos.tf`, and checks that the plan c
    }
    ```
 
-2. Open a pull request, check that the plan only creates this repo, and merge it. The repo starts with a README, `.github/dependabot.yml` and a `CLAUDE.md` with the conventions from `modules/repo/artifacts/new-repo-CLAUDE.md`. Changing that file only affects repos created afterwards.
+2. Open a pull request, check that the plan only creates this repo, and merge it. The repo starts with a README, `.github/dependabot.yml` and a `CLAUDE.md` with the conventions from `modules/repo/artifacts/new-repo-CLAUDE.md`. Changing that file only affects repos created afterwards. GitHub adds its own default labels, such as `bug`, and the next plan here imports them. That changes nothing on GitHub.
 3. For a public repo, remove `codeql = false` in another pull request once it contains code. CodeQL needs something to analyse.
 
 `required_checks` lists the Actions jobs that must pass before merging. `require_up_to_date` and `admin_bypass` are described in `modules/repo/variables.tf`. Leave `seed_files` alone after creation, unless state was lost: turning it off tries to delete the starter files from the protected branch.

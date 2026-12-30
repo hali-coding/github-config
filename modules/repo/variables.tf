@@ -26,6 +26,15 @@ variable "topics" {
   default = []
 }
 
+variable "labels" {
+  description = "Labels to manage, by name. Others are left alone."
+  type = map(object({
+    color       = string
+    description = string
+  }))
+  default = {}
+}
+
 variable "required_checks" {
   description = "Names of the GitHub Actions jobs that must pass before a pull request can merge."
   type        = set(string)

@@ -84,7 +84,7 @@ Never use `--admin`. It skips the plan check, and then there is no plan to apply
    ```
 
 2. Check the result: `gh repo view hali-coding/NAME --json visibility,url`.
-3. Switch back to `main` and pull. `mise run plan` must report no changes.
+3. Switch back to `main` and pull. `mise run plan` must report nothing to add, change or destroy. It does list the labels GitHub added to the new repo as imports. The next pull request here applies those.
 
 If the apply fails, show the error with `gh run view RUN_ID --log-failed`. Part of the repo may already exist. Once the cause is fixed, and while this merge is still the latest on `main`:
 
