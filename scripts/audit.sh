@@ -54,8 +54,8 @@ audit() {
     if [[ $(get "$r" --jq .visibility) == public ]]; then
       get "$r/private-vulnerability-reporting" --jq '{private_vulnerability_reporting: .enabled}'
     fi
-    get "$r/labels?per_page=100" --jq '{security_labels: map(select(.name | startswith("security:"))
-      | {name, color, description})}'
+    get --paginate "$r/labels?per_page=100" --jq '.[] | select(.name | startswith("security:"))
+      | {name, color, description}' | jq -s '{security_labels: .}'
     get "$r/actions/permissions/workflow" --jq '{workflow_permissions: .}'
   } | jq -S -s . >"$OUT/$repo.json"
 }

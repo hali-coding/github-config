@@ -66,6 +66,14 @@ for arg in "$@"; do
     echo "none    $module.github_repository_ruleset.main (apply will create it)"
   fi
 
+  # Creating a label that already exists fails, so these have to be imported.
+  # Private vulnerability reporting does not: turning it on twice is harmless.
+  labels=$(gh api --paginate "repos/$owner/$repo/labels?per_page=100" \
+    --jq '.[].name | select(IN("security:low", "security:medium", "security:high", "security:critical"))')
+  for label in $labels; do
+    import "$module.github_issue_label.security[\"$label\"]" "$repo:$label"
+  done
+
   path=$api/copilot/code-review/settings
   import "$module.restful_resource.copilot_review" "$(jq -nc --arg path "$path" '{
     id: $path, path: $path, body: {review_effort: null},
