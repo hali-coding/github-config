@@ -87,6 +87,12 @@ locals {
       seed_files      = false
     }
 
+    rustfs-infra = {
+      visibility  = "private"
+      description = "Deployment code and runbook for RustFS object storage with site replication"
+      topics      = ["object-storage", "rustfs", "s3", "self-hosted"]
+    }
+
     ssltui = {
       visibility  = "public"
       description = "A local certificate authority TUI and Flask API service for local dev / homelab SSL management"
