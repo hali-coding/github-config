@@ -105,6 +105,9 @@ locals {
       description = "Terraform provider plugin for proxmox"
       seed_files  = false
       topics      = ["noghod"]
+
+      # Has no required.yml.
+      require_pr_title = false
     }
 
     waterpump = {

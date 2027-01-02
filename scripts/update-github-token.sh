@@ -17,11 +17,12 @@ token_name="github-config terraform"
 
 # administration: create repos and change their settings, rulesets, Dependabot,
 # CodeQL, Copilot review and private vulnerability reporting. contents: commit the
-# starter files to new repos. issues: manage the labels.
+# starter files to new repos. workflows: GitHub wants it for the one that is a
+# workflow. issues: manage the labels.
 # GitHub adds read access to metadata by itself.
 url="https://github.com/settings/personal-access-tokens/new?name=${token_name// /+}"
 url+="&description=Terraform+in+$repo&target_name=$owner&expires_in=365"
-url+="&administration=write&contents=write&issues=write"
+url+="&administration=write&contents=write&workflows=write&issues=write"
 
 tokens_url=https://github.com/settings/personal-access-tokens
 
