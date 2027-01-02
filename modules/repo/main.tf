@@ -19,6 +19,14 @@ resource "github_repository" "this" {
   has_projects = false
   has_wiki     = false
 
+  # Every pull request becomes one commit, with its title as the message. The
+  # title is checked, the commits on the branch are not, so those are left out.
+  allow_squash_merge          = true
+  allow_merge_commit          = false
+  allow_rebase_merge          = false
+  squash_merge_commit_title   = "PR_TITLE"
+  squash_merge_commit_message = "BLANK"
+
   # The ruleset and the seeded file need a default branch to exist.
   auto_init = true
 
@@ -154,7 +162,7 @@ resource "github_repository_ruleset" "main" {
     # No approvals: with a single maintainer nobody else could give one.
     pull_request {
       required_approving_review_count = 0
-      allowed_merge_methods           = ["merge", "squash", "rebase"]
+      allowed_merge_methods           = ["squash"]
     }
 
     # Review each pull request once, when it is ready for review.

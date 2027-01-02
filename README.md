@@ -3,6 +3,7 @@
 Terraform for the `hali-coding` GitHub repos, so they all have the same settings:
 
 - The default branch only changes through pull requests. No approval is needed, and force-pushes and deletion are blocked. Nobody can bypass this, except that admins can merge a pull request in this repo when its plan fails.
+- Pull requests are squash merged into one commit, with the pull request title as its message. Titles must be [Conventional Commits](https://www.conventionalcommits.org).
 - Copilot reviews each pull request once, at Lite effort.
 - Dependabot alerts and security updates are on. New repos also get weekly updates for the actions in their workflows.
 - Workflows get a read-only token by default. They can create pull requests, which release-please needs.
