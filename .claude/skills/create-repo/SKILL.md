@@ -68,14 +68,14 @@ If `fetch-plan` finds no plan although the check passed, `main` has moved on. Wa
 Give the user the pull request link and tell them that merging creates the repo. State the visibility. Ask whether they want to merge it themselves or have you do it. Merge only after a clear yes:
 
 ```sh
-gh pr merge PR --merge
+gh pr merge PR --squash
 ```
 
 Never use `--admin`. It skips the plan check, and then there is no plan to apply.
 
 ## 6. Wait for the repo
 
-1. Find the `Apply` run for the merge commit and wait for it. It can take some seconds to appear, so list again if there is none:
+1. Find the `Apply` run for the merged commit and wait for it. It can take some seconds to appear, so list again if there is none:
 
    ```sh
    gh pr view PR --json mergeCommit --jq .mergeCommit.oid

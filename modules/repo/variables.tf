@@ -47,6 +47,17 @@ variable "require_up_to_date" {
   default     = false
 }
 
+variable "allowed_merge_methods" {
+  description = "Ways to merge a pull request: merge, squash and rebase. Rebase keeps the branch's own commit messages, which nothing checks."
+  type        = set(string)
+  default     = ["squash"]
+
+  validation {
+    condition     = length(var.allowed_merge_methods) > 0 && length(setsubtract(var.allowed_merge_methods, ["merge", "squash", "rebase"])) == 0
+    error_message = "allowed_merge_methods must have at least one of merge, squash and rebase, and nothing else."
+  }
+}
+
 variable "admin_bypass" {
   description = "Let admins merge a pull request that breaks the rules, such as one with a failed check. They still cannot push directly."
   type        = bool
