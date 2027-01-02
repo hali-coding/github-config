@@ -3,7 +3,7 @@
 Terraform for the `hali-coding` GitHub repos, so they all have the same settings:
 
 - The default branch only changes through pull requests. No approval is needed, and force-pushes and deletion are blocked. Nobody can bypass this, except that admins can merge a pull request in this repo when its plan fails.
-- Pull requests are squash merged into one commit, with the pull request title as its message. Titles must be [Conventional Commits](https://www.conventionalcommits.org).
+- Pull requests are squash merged into one commit, with the pull request title as its message. A repo can allow other ways to merge with `allowed_merge_methods` in `repos.tf`. Titles must be [Conventional Commits](https://www.conventionalcommits.org).
 - Copilot reviews each pull request once, at Lite effort.
 - Dependabot alerts and security updates are on. New repos also get weekly updates for the actions in their workflows.
 - Workflows get a read-only token by default. They can create pull requests, which release-please needs.
@@ -105,7 +105,7 @@ It asks for the details, adds the repo to `repos.tf`, and checks that the plan c
 2. Open a pull request, check that the plan only creates this repo, and merge it. The repo starts with a README, `.github/dependabot.yml` and a `CLAUDE.md` with the conventions from `modules/repo/artifacts/new-repo-CLAUDE.md`. Changing that file only affects repos created afterwards. GitHub adds its own default labels, such as `bug`, and the next plan here imports them. That changes nothing on GitHub.
 3. For a public repo, remove `codeql = false` in another pull request once it contains code. CodeQL needs something to analyse.
 
-`required_checks` lists the Actions jobs that must pass before merging. `require_up_to_date` and `admin_bypass` are described in `modules/repo/variables.tf`. Leave `seed_files` alone after creation, unless state was lost: turning it off tries to delete the starter files from the protected branch.
+`required_checks` lists the Actions jobs that must pass before merging. `require_up_to_date`, `allowed_merge_methods` and `admin_bypass` are described in `modules/repo/variables.tf`. Leave `seed_files` alone after creation, unless state was lost: turning it off tries to delete the starter files from the protected branch.
 
 ## Import an existing repo
 

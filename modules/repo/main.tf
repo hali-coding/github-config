@@ -19,13 +19,16 @@ resource "github_repository" "this" {
   has_projects = false
   has_wiki     = false
 
-  # Every pull request becomes one commit, with its title as the message. The
+  allow_merge_commit = contains(var.allowed_merge_methods, "merge")
+  allow_squash_merge = contains(var.allowed_merge_methods, "squash")
+  allow_rebase_merge = contains(var.allowed_merge_methods, "rebase")
+
+  # Squash and merge commits get the pull request title as their message. The
   # title is checked, the commits on the branch are not, so those are left out.
-  allow_squash_merge          = true
-  allow_merge_commit          = false
-  allow_rebase_merge          = false
   squash_merge_commit_title   = "PR_TITLE"
   squash_merge_commit_message = "BLANK"
+  merge_commit_title          = contains(var.allowed_merge_methods, "merge") ? "PR_TITLE" : null
+  merge_commit_message        = contains(var.allowed_merge_methods, "merge") ? "BLANK" : null
 
   # The ruleset and the seeded file need a default branch to exist.
   auto_init = true
@@ -162,7 +165,7 @@ resource "github_repository_ruleset" "main" {
     # No approvals: with a single maintainer nobody else could give one.
     pull_request {
       required_approving_review_count = 0
-      allowed_merge_methods           = ["squash"]
+      allowed_merge_methods           = var.allowed_merge_methods
     }
 
     # Review each pull request once, when it is ready for review.
