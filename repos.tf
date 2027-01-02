@@ -116,5 +116,12 @@ locals {
       topics      = ["container", "incus", "lxc", "python", "vite"]
       seed_files  = false
     }
+
+    westcliffvillage = {
+      visibility  = "private"
+      description = "Website about the Westcliff area in Essex, UK"
+      homepage    = "https://www.westcliffvillage.co.uk"
+      topics      = ["essex", "nginx", "static-site", "website"]
+    }
   }
 }
