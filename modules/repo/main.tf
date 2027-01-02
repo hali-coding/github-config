@@ -4,6 +4,9 @@ locals {
   # The GitHub App that reports the results of Actions jobs.
   github_actions_app_id = 15368
 
+  # .github/workflows/required.yml reports the check on the title.
+  required_checks = setunion(var.require_pr_title ? ["Required / PR title"] : [], var.required_checks)
+
   # GitHub's fixed ID for the admin role.
   admin_role_id = 5
 }
@@ -120,6 +123,21 @@ resource "github_repository_file" "claude" {
   depends_on = [github_repository_file.dependabot]
 }
 
+resource "github_repository_file" "required" {
+  count = var.seed_files ? 1 : 0
+
+  repository     = github_repository.this.name
+  file           = ".github/workflows/required.yml"
+  content        = file("${path.module}/artifacts/required.yml")
+  commit_message = "ci: require conventional pull request titles"
+
+  lifecycle {
+    ignore_changes = all # from here on the file is edited by pull request
+  }
+
+  depends_on = [github_repository_file.dependabot, github_repository_file.claude]
+}
+
 resource "github_repository_file" "security_policy" {
   count = var.security_policy ? 1 : 0
 
@@ -132,7 +150,11 @@ resource "github_repository_file" "security_policy" {
     ignore_changes = all # from here on the file is edited by pull request
   }
 
-  depends_on = [github_repository_file.dependabot, github_repository_file.claude]
+  depends_on = [
+    github_repository_file.dependabot,
+    github_repository_file.claude,
+    github_repository_file.required,
+  ]
 }
 
 resource "github_repository_ruleset" "main" {
@@ -175,13 +197,13 @@ resource "github_repository_ruleset" "main" {
     }
 
     dynamic "required_status_checks" {
-      for_each = length(var.required_checks) > 0 ? [1] : []
+      for_each = length(local.required_checks) > 0 ? [1] : []
 
       content {
         strict_required_status_checks_policy = var.require_up_to_date
 
         dynamic "required_check" {
-          for_each = var.required_checks
+          for_each = local.required_checks
 
           content {
             context        = required_check.value
@@ -196,6 +218,7 @@ resource "github_repository_ruleset" "main" {
   depends_on = [
     github_repository_file.dependabot,
     github_repository_file.claude,
+    github_repository_file.required,
     github_repository_file.security_policy,
   ]
 }

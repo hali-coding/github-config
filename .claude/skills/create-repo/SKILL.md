@@ -22,8 +22,8 @@ Skip anything the user has already told you. Ask in plain text for the name and 
 Do not ask about these. Tell the user what happens instead:
 
 - **`codeql`**: set `codeql = false` for a public repo, because CodeQL needs code to analyse. It is removed later, see step 7. Leave it out for a private repo.
-- **`required_checks`**: leave it out. A required check that no workflow reports blocks every pull request. Add it once the workflow exists.
-- **`seed_files`**: leave it out, so the repo starts with a `dependabot.yml` and a `CLAUDE.md` (Conventional Commits, mise, release-please, actions pinned by SHA).
+- **`required_checks`**: leave it out. A required check that no workflow reports blocks every pull request. Add it once the workflow exists. `Required / PR title` is always required, and the repo starts with the workflow for it.
+- **`seed_files`**: leave it out, so the repo starts with a `dependabot.yml`, a `required.yml` that checks pull request titles, and a `CLAUDE.md` (Conventional Commits, mise, release-please, actions pinned by SHA).
 
 If they want something the shared settings do not allow, such as direct pushes to `main`, say that it would change every repo in `modules/repo`. Do not work around it.
 
@@ -99,5 +99,5 @@ Only if the workflow cannot do it, for example because Actions is down, the `GH_
 Give the user the repo's URL and the clone command, and tell them:
 
 - The new repo's `main` only accepts pull requests too, including for the first code.
-- Its first Dependabot run fails until it has a workflow. That is harmless.
+- Pull request titles must be Conventional Commits, and merging is squash only.
 - For a public repo: once it contains code, remove `codeql = false` in another pull request here.

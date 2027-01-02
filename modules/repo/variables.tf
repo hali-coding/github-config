@@ -36,13 +36,19 @@ variable "labels" {
 }
 
 variable "required_checks" {
-  description = "Names of the GitHub Actions jobs that must pass before a pull request can merge."
+  description = "Names of more GitHub Actions jobs that must pass before a pull request can merge, besides the check on its title."
   type        = set(string)
   default     = []
 }
 
+variable "require_pr_title" {
+  description = "Require a Conventional Commits pull request title. The repo needs .github/workflows/required.yml, or nothing can merge."
+  type        = bool
+  default     = true
+}
+
 variable "require_up_to_date" {
-  description = "Require a branch to contain the latest default branch before merging. Only has an effect with required_checks."
+  description = "Require a branch to contain the latest default branch before merging."
   type        = bool
   default     = false
 }
@@ -77,7 +83,7 @@ variable "security_policy" {
 }
 
 variable "seed_files" {
-  description = "Commit a starter .github/dependabot.yml and CLAUDE.md when the repo is created. Do not change it afterwards: both ways need a commit to the default branch, which the ruleset rejects."
+  description = "Commit a starter .github/dependabot.yml, .github/workflows/required.yml and CLAUDE.md when the repo is created. Do not change it afterwards: both ways need a commit to the default branch, which the ruleset rejects."
   type        = bool
   default     = true
 }

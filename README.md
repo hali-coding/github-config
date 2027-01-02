@@ -3,7 +3,7 @@
 Terraform for the `hali-coding` GitHub repos, so they all have the same settings:
 
 - The default branch only changes through pull requests. No approval is needed, and force-pushes and deletion are blocked. Nobody can bypass this, except that admins can merge a pull request in this repo when its plan fails.
-- Pull requests are squash merged into one commit, with the pull request title as its message. A repo can allow other ways to merge with `allowed_merge_methods` in `repos.tf`. Titles must be [Conventional Commits](https://www.conventionalcommits.org).
+- Pull requests are squash merged into one commit, with the pull request title as its message. A repo can allow other ways to merge with `allowed_merge_methods` in `repos.tf`. Titles must be [Conventional Commits](https://www.conventionalcommits.org): `.github/workflows/required.yml` in each repo checks that, and its check must pass. `require_pr_title = false` in `repos.tf` turns that off for a repo.
 - Copilot reviews each pull request once, at Lite effort.
 - Dependabot alerts and security updates are on. New repos also get weekly updates for the actions in their workflows.
 - Workflows get a read-only token by default. They can create pull requests, which release-please needs.
@@ -44,7 +44,7 @@ Applying or importing locally changes the state, which makes the plans of open p
 
 ## Setup
 
-Needs [mise](https://mise.jdx.dev), `jq`, and `gh` logged in with the `repo` scope. Also needs a Cloudflare R2 token with Object Read & Write on the `state` bucket: copy `.env.example` to `.env` and fill in its S3 keys.
+Needs [mise](https://mise.jdx.dev), `jq`, and `gh` logged in with the `repo` and `workflow` scopes. Also needs a Cloudflare R2 token with Object Read & Write on the `state` bucket: copy `.env.example` to `.env` and fill in its S3 keys.
 
 ```sh
 mise trust && mise install
@@ -77,7 +77,7 @@ State is in the R2 bucket `state`, at `github-config/terraform.tfstate`, and is 
 
 The R2 keys are also stored as Actions secrets on this repo, for the plan and apply workflows. After changing them in `.env`, run `mise run update-secrets` to replace the secrets.
 
-Terraform also needs a `GH_TOKEN` secret in workflows, because their built-in token only covers this repo. `mise run update-github-token` links to a filled-in form for a fine-grained token with write access to Administration, Contents and Issues, checks the token you paste, and stores it. If the secret already exists, it lets you rotate the token, delete it and create a new one, or keep it. The token expires after 365 days, so run it again before then.
+Terraform also needs a `GH_TOKEN` secret in workflows, because their built-in token only covers this repo. `mise run update-github-token` links to a filled-in form for a fine-grained token with write access to Administration, Contents, Issues and Workflows, checks the token you paste, and stores it. If the secret already exists, it lets you rotate the token, delete it and create a new one, or keep it. The token expires after 365 days, so run it again before then.
 
 ## Add a new repo
 
@@ -102,17 +102,18 @@ It asks for the details, adds the repo to `repos.tf`, and checks that the plan c
    }
    ```
 
-2. Open a pull request, check that the plan only creates this repo, and merge it. The repo starts with a README, `.github/dependabot.yml` and a `CLAUDE.md` with the conventions from `modules/repo/artifacts/new-repo-CLAUDE.md`. Changing that file only affects repos created afterwards. GitHub adds its own default labels, such as `bug`, and the next plan here imports them. That changes nothing on GitHub.
+2. Open a pull request, check that the plan only creates this repo, and merge it. The repo starts with a README, `.github/dependabot.yml`, `.github/workflows/required.yml` and a `CLAUDE.md` with the conventions from `modules/repo/artifacts/new-repo-CLAUDE.md`. Changing those files only affects repos created afterwards. GitHub adds its own default labels, such as `bug`, and the next plan here imports them. That changes nothing on GitHub.
 3. For a public repo, remove `codeql = false` in another pull request once it contains code. CodeQL needs something to analyse.
 
-`required_checks` lists the Actions jobs that must pass before merging. `require_up_to_date`, `allowed_merge_methods` and `admin_bypass` are described in `modules/repo/variables.tf`. Leave `seed_files` alone after creation, unless state was lost: turning it off tries to delete the starter files from the protected branch.
+`required_checks` lists more Actions jobs that must pass before merging, besides `Required / PR title`, which every repo requires unless it sets `require_pr_title = false`. `require_up_to_date`, `allowed_merge_methods` and `admin_bypass` are described in `modules/repo/variables.tf`. Leave `seed_files` alone after creation, unless state was lost: turning it off tries to delete the starter files from the protected branch.
 
 ## Import an existing repo
 
-1. Add it to `repos.tf` with its current description, homepage and topics, and `seed_files = false`. Anything left out is cleared on the next apply.
-2. Run `scripts/import.sh my-repo`. This only reads GitHub.
-3. Check `mise run plan`. It should destroy and replace nothing.
-4. Open a pull request, and merge it soon. Until then, plans from `main` try to destroy the imported repo, which `prevent_destroy` blocks with an error.
+1. Merge a `.github/workflows/required.yml` into it, a copy of the one in `modules/repo/artifacts`. Its check becomes required, so without the file no pull request could merge.
+2. Add it to `repos.tf` with its current description, homepage and topics, and `seed_files = false`. Anything left out is cleared on the next apply.
+3. Run `scripts/import.sh my-repo`. This only reads GitHub.
+4. Check `mise run plan`. It should destroy and replace nothing.
+5. Open a pull request, and merge it soon. Until then, plans from `main` try to destroy the imported repo, which `prevent_destroy` blocks with an error.
 
 If the repo has several rulesets and none is called `main`, choose one with `my-repo:RULESET_ID`. The others stay in place, unmanaged.
 
